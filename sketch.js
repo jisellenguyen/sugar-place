@@ -1,27 +1,31 @@
+let shapeChoice = "round";
+let cakeChoice = 0;
+let frostChoice = 0;
+let pipeChoice = 0;
 
-let shapeChoice = "circle";   
-let flavorChoice = 0;         
-let icingChoice = 0;      
+let cakeColors = ["#F0D898", "#8A5A3B", "#C2566A"];
+let cakeDark = ["#D9BC73", "#6B4229", "#9C3F50"];
+let cakeNames = ["vanilla", "chocolate", "red velvet"];
 
-let flavors = ["#F2D06B", "#8B5E3C", "#C9455A"];       
-let flavorNames = ["vanilla", "chocolate", "red velvet"];
+let frostColors = ["#F6B3C6", "#7A5240", "#FBE9A8"];
+let frostNames = ["strawberry", "chocolate", "lemon"];
 
-let icings = ["#F7A8C4", "#6B4330", "#FFE9A8"];       
-let icingNames = ["pink", "chocolate", "lemon"];
+let pipeColors = ["#FFFFFF", "#E8577E", "#5E3A28", "#FFD84D", "#8FD98F"];
 
-let toppings = [];             
-let dragging = null;           
+let blobs = [];
+let toppings = [];
+let dragging = null;
 
-let cakeX = 450;
-let cakeY = 240;
-let cakeSize = 260;
+let cakeX = 480;
+let cakeY = 250;
+let cakeW = 300;
+let cakeDepth = 70;
 
-let trayY = 470;
 let canClick = true;
 
 
 function setup() {
-  let cnv = createCanvas(700, 600);
+  let cnv = createCanvas(760, 620);
   cnv.parent("p5-container");
   textFont("Cherry Cream Soda");
 }
@@ -30,18 +34,20 @@ function setup() {
 function draw() {
   background("#FDF3F6");
 
-  drawCounter();
+  drawPlate();
   drawCake();
 
-  // toppings sit on top of the cake
+  for (let i = 0; i < blobs.length; i++) {
+    blobs[i].show();
+  }
+
   for (let i = 0; i < toppings.length; i++) {
     toppings[i].show();
   }
 
-  drawControls();
-  drawTray();
+  drawSideBar();
+  drawBottomBar();
 
-  // whatever is being held follows the mouse
   if (dragging) {
     dragging.x = mouseX;
     dragging.y = mouseY;
@@ -55,128 +61,144 @@ function draw() {
 
 // cake
 
-function drawCounter() {
+function drawPlate() {
   noStroke();
-  fill("#E8D5C4");
-  rect(0, 400, width, 60);
+  fill("#C7D9CE");
+  ellipse(cakeX, cakeY + cakeDepth + 40, cakeW * 1.5, cakeW * 0.42);
+  fill("#DCEAE1");
+  ellipse(cakeX, cakeY + cakeDepth + 32, cakeW * 1.35, cakeW * 0.36);
 }
 
 
 function drawCake() {
-  push();
-
-  // the cake itself
   noStroke();
-  fill(flavors[flavorChoice]);
-  cakeShape(cakeX, cakeY, cakeSize);
 
-  // icing
-  fill(icings[icingChoice]);
-  cakeShape(cakeX, cakeY, cakeSize * 0.84);
+  // side of the cake
+  fill(cakeDark[cakeChoice]);
+  cakeShape(cakeX, cakeY + cakeDepth, cakeW);
 
-  pop();
+  // the sponge, seen from the front
+  fill(cakeColors[cakeChoice]);
+  cakeShape(cakeX, cakeY + cakeDepth * 0.45, cakeW);
+
+  // the frosted top
+  fill(frostColors[frostChoice]);
+  cakeShape(cakeX, cakeY, cakeW);
+
+  // lighter rim so the top reads as frosting
+  fill(255, 255, 255, 45);
+  cakeShape(cakeX, cakeY - 4, cakeW * 0.88);
 }
 
 
-// draws whichever shape is selected
-function cakeShape(x, y, s) {
-  if (shapeChoice == "circle") {
-    circle(x, y, s);
+function cakeShape(x, y, w) {
+  if (shapeChoice == "round") {
+    ellipse(x, y, w, w * 0.62);
   }
 
-  if (shapeChoice == "rect") {
+  if (shapeChoice == "square") {
     rectMode(CENTER);
-    rect(x, y, s, s * 0.8, 12);
+    rect(x, y, w * 0.92, w * 0.58, 14);
     rectMode(CORNER);
   }
 
   if (shapeChoice == "heart") {
-    heartShape(x, y, s);
+    heartShape(x, y, w);
   }
 }
 
 
-function heartShape(x, y, s) {
+function heartShape(x, y, w) {
   beginShape();
   for (let a = 0; a < TWO_PI; a = a + 0.06) {
     let hx = 16 * pow(sin(a), 3);
     let hy = 13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a);
-    vertex(x + hx * s / 32, y - hy * s / 32);
+    vertex(x + hx * w / 34, y - hy * w / 58);
   }
   endShape(CLOSE);
 }
 
 
-// controls
-
-function drawControls() {
-  noStroke();
-  fill("#5A4033");
-  textAlign(LEFT, CENTER);
-  textSize(13);
-
-  text("SHAPE", 24, 40);
-  text("FLAVOR", 24, 170);
-  text("ICING", 24, 300);
-
-  // shape buttons
-  if (swatch("#FFFFFF", 24, 55, shapeChoice == "circle", "circle")) {
-    shapeChoice = "circle";
-  }
-  if (swatch("#FFFFFF", 24, 90, shapeChoice == "rect", "rect")) {
-    shapeChoice = "rect";
-  }
-  if (swatch("#FFFFFF", 24, 125, shapeChoice == "heart", "heart")) {
-    shapeChoice = "heart";
+// is this point on the frosted top?
+function onCake(x, y) {
+  if (shapeChoice == "round") {
+    let dx = (x - cakeX) / (cakeW / 2);
+    let dy = (y - cakeY) / (cakeW * 0.31);
+    return dx * dx + dy * dy < 0.92;
   }
 
-  // flavor swatches
-  for (let i = 0; i < flavors.length; i++) {
-    if (swatch(flavors[i], 24, 185 + i * 35, flavorChoice == i, flavorNames[i])) {
-      flavorChoice = i;
-    }
+  if (shapeChoice == "square") {
+    return abs(x - cakeX) < cakeW * 0.43 && abs(y - cakeY) < cakeW * 0.26;
   }
 
-  // icing swatches
-  for (let i = 0; i < icings.length; i++) {
-    if (swatch(icings[i], 24, 315 + i * 35, icingChoice == i, icingNames[i])) {
-      icingChoice = i;
-    }
-  }
+  // heart, near enough
+  let dx = (x - cakeX) / (cakeW * 0.46);
+  let dy = (y - cakeY) / (cakeW * 0.3);
+  return dx * dx + dy * dy < 0.95;
+}
 
-  // clear button
-  if (swatch("#FFFFFF", 24, 430, false, "clear")) {
-    toppings = [];
+
+// control bar
+
+function drawSideBar() {
+  let y = 56;
+
+  y = group("SHAPE", y);
+  if (pill("round", 24, y, shapeChoice == "round")) { shapeChoice = "round"; }
+  y = y + 40;
+  if (pill("square", 24, y, shapeChoice == "square")) { shapeChoice = "square"; }
+  y = y + 40;
+  if (pill("heart", 24, y, shapeChoice == "heart")) { shapeChoice = "heart"; }
+  y = y + 56;
+
+  y = group("CAKE", y);
+  for (let i = 0; i < cakeNames.length; i++) {
+    if (pill(cakeNames[i], 24, y, cakeChoice == i)) { cakeChoice = i; }
+    y = y + 40;
+  }
+  y = y + 16;
+
+  y = group("FROSTING", y);
+  for (let i = 0; i < frostNames.length; i++) {
+    if (pill(frostNames[i], 24, y, frostChoice == i)) { frostChoice = i; }
+    y = y + 40;
   }
 }
 
 
-// a small  square with label, returns true when clicked
-function swatch(col, x, y, selected, label) {
-  let w = 28;
-  let h = 28;
-  let over = false;
-
-  if (mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h) {
-    over = true;
-  }
-
-  if (selected) {
-    stroke("#5A4033");
-    strokeWeight(4);
-  } else {
-    stroke("#B9A38F");
-    strokeWeight(2);
-  }
-
-  fill(col);
-  rect(x, y, w, h, 5);
-
+function group(label, y) {
   noStroke();
-  fill("#5A4033");
+  fill("#8A6A55");
   textAlign(LEFT, CENTER);
   textSize(12);
-  text(label, x + w + 8, y + h / 2);
+  text(label, 26, y);
+  return y + 20;
+}
+
+
+function pill(label, x, y, selected) {
+  let w = 150;
+  let h = 34;
+  let over = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h;
+
+  stroke("#3A2A20");
+  strokeWeight(3);
+
+  if (selected) {
+    fill("#B6F9A9");
+  } else if (over) {
+    fill("#FFE9A8");
+  } else {
+    fill("#F6C9D8");
+  }
+
+  rect(x, y, w, h, 17);
+
+  noStroke();
+  fill("#3A2A20");
+  textAlign(CENTER, CENTER);
+  textSize(14);
+  text(label, x + w / 2, y + h / 2 + 1);
 
   if (over && mouseIsPressed && canClick) {
     canClick = false;
@@ -187,24 +209,62 @@ function swatch(col, x, y, selected, label) {
 }
 
 
-// topping tray
-
-function drawTray() {
+function drawBottomBar() {
   noStroke();
-  fill("#5A4033");
-  textAlign(CENTER, CENTER);
-  textSize(13);
-  text("drag a topping onto the cake", width / 2, 430);
+  fill("#8A6A55");
+  textAlign(LEFT, CENTER);
+  textSize(12);
+  text("PIPING", 210, 492);
+  text("TOPPINGS", 450, 492);
 
-  drawTopping("heart", 290, trayY, 1);
-  drawTopping("star", 370, trayY, 1);
-  drawTopping("clover", 450, trayY, 1);
+  for (let i = 0; i < pipeColors.length; i++) {
+    if (colorDot(pipeColors[i], 222 + i * 42, 526, pipeChoice == i)) {
+      pipeChoice = i;
+    }
+  }
+
+  drawTopping("heart", 468, 526);
+  drawTopping("star", 520, 526);
+  drawTopping("clover", 572, 526);
+
+  noStroke();
+  fill("#8A6A55");
+  textAlign(CENTER, CENTER);
+  textSize(12);
+  text("drag across the cake to pipe  ·  drag a topping on", 400, 578);
+
+  if (pill("clear", 620, 509, false)) {
+    blobs = [];
+    toppings = [];
+  }
 }
 
 
-// picking up from the tray
+function colorDot(col, x, y, selected) {
+  let over = dist(mouseX, mouseY, x, y) < 17;
+
+  stroke("#3A2A20");
+  if (selected) {
+    strokeWeight(5);
+  } else {
+    strokeWeight(3);
+  }
+
+  fill(col);
+  circle(x, y, 32);
+
+  if (over && mouseIsPressed && canClick) {
+    canClick = false;
+    return true;
+  }
+
+  return false;
+}
+
+
+// mouse functions
+
 function mousePressed() {
-  // did we grab one already on the cake?
   for (let i = toppings.length - 1; i >= 0; i--) {
     if (toppings[i].isOver()) {
       dragging = toppings[i];
@@ -212,15 +272,24 @@ function mousePressed() {
     }
   }
 
-  // or one from the tray?
-  if (dist(mouseX, mouseY, 290, trayY) < 26) {
-    makeTopping("heart");
+  if (dist(mouseX, mouseY, 468, 526) < 24) { makeTopping("heart"); return; }
+  if (dist(mouseX, mouseY, 520, 526) < 24) { makeTopping("star"); return; }
+  if (dist(mouseX, mouseY, 572, 526) < 24) { makeTopping("clover"); return; }
+
+  paintHere();
+}
+
+
+function mouseDragged() {
+  if (!dragging) {
+    paintHere();
   }
-  if (dist(mouseX, mouseY, 370, trayY) < 26) {
-    makeTopping("star");
-  }
-  if (dist(mouseX, mouseY, 450, trayY) < 26) {
-    makeTopping("clover");
+}
+
+
+function paintHere() {
+  if (onCake(mouseX, mouseY)) {
+    blobs.push(new Icing(mouseX, mouseY, pipeColors[pipeChoice]));
   }
 }
 
@@ -233,8 +302,7 @@ function makeTopping(kind) {
 
 
 function mouseReleased() {
-  // dropped back in the tray area, so throw it away
-  if (dragging && mouseY > 420) {
+  if (dragging && mouseY > 470) {
     for (let i = 0; i < toppings.length; i++) {
       if (toppings[i] == dragging) {
         toppings.splice(i, 1);
@@ -247,7 +315,23 @@ function mouseReleased() {
 }
 
 
-// toppings
+// classes
+
+class Icing {
+  constructor(x, y, col) {
+    this.x = x;
+    this.y = y;
+    this.col = col;
+    this.size = 13;
+  }
+
+  show() {
+    noStroke();
+    fill(this.col);
+    circle(this.x, this.y, this.size);
+  }
+}
+
 
 class Topping {
   constructor(kind, x, y) {
@@ -262,21 +346,19 @@ class Topping {
   }
 
   show() {
-    drawTopping(this.kind, this.x, this.y, 1);
+    drawTopping(this.kind, this.x, this.y);
   }
 }
 
 
-// draws one topping
-function drawTopping(kind, x, y, scaleAmount) {
+function drawTopping(kind, x, y) {
   push();
   translate(x, y);
-  scale(scaleAmount);
   noStroke();
 
   if (kind == "heart") {
     fill("#E8456B");
-    heartShape(0, 0, 32);
+    heartShape(0, 2, 40);
   }
 
   if (kind == "star") {

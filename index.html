@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,42 +19,52 @@
 
 <body>
 
-  <header>
-  <h1>SUGAR PLACE</h1>
-  </header>
+<header>
 
-  <!-- the shop sign image goes here -->
-  <img src="images/sign.png" alt="Sugar Place shop sign">
- <script src="sketch.js"></script>
+  <img class="duck" src="images/sign2.png" alt="">
+
+  <div class="sign">
+    <h1>SUGAR PLACE</h1>
+    <p>a collection of all the sweet things in my life</p>
+  </div>
+
+</header>
   <main></main>
 
   <div class = "content">
 
-  <nav>
-    <ul>
-      <li><a href="#game">The Bakery (play the game)</a></li>
-      <li><a href="#archive">The Cake Archive</a></li>
-      <li><a href="#recipes">Mom's Recipes</a></li>
-      <li><a href="#radio">The Kitchen Radio</a></li>
-      <li><a href="#guestbook">Guestbook</a></li>
-    </ul>
-  </nav>
-
-
-  <hr>
-
-  <!-- ============ THE SCENE ============ -->
-  <!-- these are the clickable buildings on the landing page -->
-  <section id="scene">
+    <section id="scene">
     <h2>The Street</h2>
 
-    <a href="#game"><img src="images/bakery.png" alt="The bakery"></a>
-    <a href="#archive"><img src="images/house.png" alt="The cake archive"></a>
-    <a href="#recipes"><img src="images/kitchen.png" alt="Mom's kitchen"></a>
+    <div class="street">
 
-    <img src="images/cloud.png" alt="">
-    <img src="images/tree.png" alt="">
-    <img src="images/fence.png" alt="">
+            <a href="#game" class="spot" style="left: 4%; bottom: 10%; width: 26%;">
+        <img src="images/bakery.png" alt="">
+        <span>The Bakery</span>
+      </a>
+
+      <a href="cakes.html" class="spot" style="left: 38%; bottom: 12%; width: 13%;">
+        <img src="images/redbook.jpg" alt="">
+        <img class="perched" src="images/bdaycakecover.jpg" alt="">
+        <span>Cake Archive</span>
+      </a>
+
+      <a href="recipes.html" class="spot" style="left: 60%; bottom: 11%; width: 16%;">
+        <img src="images/cookbook.png" alt="">
+        <span>Mom's Recipes</span>
+      </a>
+
+      <a href="#radio" class="spot" style="left: 74%; bottom: 58%; width: 12%;">
+        <img src="images/radio.png" alt="">
+        <span>Kitchen Radio</span>
+      </a>
+
+      <a href="guestbook.html" class="spot" style="left: 16%; bottom: 62%; width: 12%;">
+        <img src="images/guestbook.png" alt="">
+        <span>Guestbook</span>
+      </a>
+
+    </div>
   </section>
 
   <hr>
@@ -69,78 +77,46 @@
   <div id="p5-container"></div>
 </section>
 
-  <!-- CAKE ARCHIVE -->
-  <section id="archive">
-  <h2>The Cake Archive</h2>
-  <p>Every birthday cake my mom made me, as far back as there are pictures.</p>
-
-  <a href="cakes.html">
-    <img class="book-cover" src="images/photo-album.png" alt="The cake archive">
-  </a>
-</section>
-
-  <!-- RECIPES -->
-    <section id="recipes">
-  <h2>Mom's Recipes</h2>
-  <p>Typed out the way she gives them, which is to say not very precisely.</p>
-
-  <a href="recipes.html">
-    <img class="book-cover" src="images/cookbook.png" alt="Mom's recipe book">
-  </a>
-</section>
 
   <!-- AUDIO -->
   <section id="radio">
     <h2>The Kitchen Radio</h2>
-    <p>[what was playing, or the sound of the kitchen]</p>
+    <p>mom's kitchen playlist</p>
 
-    <audio controls src="audio/kitchen.mp3">
-      Your browser does not support audio.
-    </audio>
+     <div class="cd-player">
+
+    <img class="boombox" src="images/radio.png" alt="" onclick="document.querySelector('.cd-player').classList.add('on')">
+
+    <div class="cd"></div>
+
+    <iframe
+      style="border-radius:12px"
+      src="https://open.spotify.com/embed/track/1prZ0pr6XoRCxcrC3MCL0M?utm_source=generator"
+      width="100%"
+      height="152"
+      frameborder="0"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      loading="lazy">
+    </iframe>
+
+  </div>
   </section>
 
   <hr>
-
-  <!-- GUESTBOOK -->
-  <section id="guestbook">
-    <h2>Guestbook</h2>
-    <p>Sign my guestbook!!! (it does not actually work)</p>
-
-    <ul>
-      <li><strong>sugarfan2004</strong> — this site is so cute!!!! <em>11/14/04</em></li>
-      <li><strong>cakeboss99</strong> — how do you win candles <em>11/16/04</em></li>
-      <li><strong>[name]</strong> — [message] <em>[date]</em></li>
-    </ul>
-
-    <!-- a fake form, for looks -->
-    <form>
-      <label for="gname">Name:</label>
-      <input type="text" id="gname">
-
-      <label for="gmsg">Message:</label>
-      <textarea id="gmsg"></textarea>
-
-      <button type="button">SIGN!</button>
-    </form>
-  </section>
-
-  <hr>
-    </div>
+</div>
 
   <!-- FOOTER -->
-  <footer>
-    <h2>Game Ring</h2>
-    <p>
-      <a href="[previous site url]">&lt; PREVIOUS</a>
-      <a href="[ring hub url]">RING HUB</a>
-      <a href="[next site url]">NEXT &gt;</a>
-    </p>
+    <footer>
+    <div class="ring">
+      <p class="ring-title">★ GAME RING ★</p>
+      <p class="ring-links">
+        <a href="[previous site url]">&lt; PREV</a>
+        <a href="[ring hub url]">RING HUB</a>
+        <a href="[next site url]">NEXT &gt;</a>
+      </p>
+    </div>
 
-    <!-- 2004 furniture -->
-    <p>You are visitor number <strong>000127</strong></p>
-    <img src="images/under-construction.gif" alt="Under construction">
-    <p>Best viewed in Internet Explorer at 800x600</p>
-    <p>Made by Jiselle, 2026</p>
+    <p class="footer-note">best viewed at 800x600</p>
   </footer>
 
   <!-- p5 goes at the bottom so the page loads first -->
